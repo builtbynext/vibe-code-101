@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibe Coding 101</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #0d0d0d; --card: #1a1a1a; --yellow: #FFE234; --pink: #FF3D6B;
+    --cyan: #00F0C8; --purple: #9B6DFF; --text: #f5f5f5; --muted: #888; --radius: 20px;
+  }
+  body {
+    background: #1e1e1e;
+    display: flex; justify-content: center; align-items: center;
+    min-height: 100vh; font-family: 'DM Sans', sans-serif;
+  }
+  .phone {
+    width: 390px; height: 844px;
+    background: var(--bg); border-radius: 50px; overflow: hidden;
+    position: relative; display: flex; flex-direction: column;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.7), inset 0 0 0 1px rgba(255,255,255,0.08);
+  }
+  .status-bar {
+    height: 50px; display: flex; align-items: center;
+    justify-content: space-between; padding: 0 28px; flex-shrink: 0;
+  }
+  .status-time { font-family: 'Syne', sans-serif; font-size: 15px; color: var(--text); font-weight: 700; }
+  .content { flex: 1; overflow: hidden; position: relative; }
+  .screen { position: absolute; inset: 0; overflow-y: auto; padding: 20px; display: none; scrollbar-width: none; }
+  .screen::-webkit-scrollbar { display: none; }
+  .screen.active { display: block; }
+
+  /* HOME */
+  .greeting { font-size: 13px; color: var(--muted); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+  .home-title { font-family: 'Syne', sans-serif; font-size: 30px; color: var(--text); font-weight: 800; line-height: 1.1; margin-top: 4px; margin-bottom: 24px; }
+  .home-title span { color: var(--yellow); }
+  .progress-card {
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    border-radius: var(--radius); padding: 20px; margin-bottom: 20px;
+    position: relative; overflow: hidden;
+  }
+  .progress-card::before {
+    content: ''; position: absolute; top: -30px; right: -30px;
+    width: 120px; height: 120px; background: rgba(255,255,255,0.08); border-radius: 50%;
+  }
+  .progress-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.7); margin-bottom: 8px; }
+  .progress-title { font-family: 'Syne', sans-serif; font-size: 18px; color: #fff; font-weight: 700; margin-bottom: 14px; }
+  .progress-bar-bg { background: rgba(255,255,255,0.2); border-radius: 99px; height: 8px; }
+  .progress-bar-fill { background: var(--yellow); border-radius: 99px; height: 8px; width: 40%; }
+  .progress-meta { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: rgba(255,255,255,0.7); }
+  .section-title { font-family: 'Syne', sans-serif; font-size: 16px; color: var(--text); font-weight: 700; margin-bottom: 12px; }
+  .course-card {
+    background: var(--card); border-radius: var(--radius); padding: 16px;
+    display: flex; align-items: center; gap: 14px;
+    border: 1px solid rgba(255,255,255,0.06); margin-bottom: 12px; cursor: pointer;
+  }
+  .course-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+  .course-name { font-family: 'Syne', sans-serif; font-size: 14px; color: var(--text); font-weight: 700; }
+  .course-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .course-badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 99px; flex-shrink: 0; }
+  .badge-new { background: var(--yellow); color: #000; }
+  .badge-wip { background: rgba(0,240,200,0.15); color: var(--cyan); }
+  .badge-done { background: rgba(155,109,255,0.15); color: var(--purple); }
+
+  /* FEED */
+  .feed-header { font-family: 'Syne', sans-serif; font-size: 26px; color: var(--text); font-weight: 800; margin-bottom: 20px; }
+  .feed-header span { color: var(--pink); }
+  .post-card { background: var(--card); border-radius: var(--radius); overflow: hidden; margin-bottom: 16px; border: 1px solid rgba(255,255,255,0.06); }
+  .post-top { padding: 16px 16px 0; display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .post-author { font-size: 13px; font-weight: 600; color: var(--text); }
+  .post-time { font-size: 11px; color: var(--muted); }
+  .post-body { padding: 12px 16px; font-size: 14px; color: rgba(255,255,255,0.75); line-height: 1.5; }
+  .post-img { height: 160px; display: flex; align-items: center; justify-content: center; font-size: 40px; }
+  .post-actions { padding: 10px 16px 14px; display: flex; gap: 16px; }
+  .post-action { font-size: 12px; color: var(--muted); cursor: pointer; }
+
+  /* SETTINGS */
+  .settings-header { font-family: 'Syne', sans-serif; font-size: 26px; color: var(--text); font-weight: 800; margin-bottom: 6px; }
+  .settings-header span { color: var(--cyan); }
+  .settings-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+  .profile-block {
+    background: var(--card); border-radius: var(--radius); padding: 20px;
+    display: flex; align-items: center; gap: 14px; margin-bottom: 20px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .profile-avatar { width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, var(--yellow), var(--pink)); display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .profile-name { font-family: 'Syne', sans-serif; font-size: 18px; color: var(--text); font-weight: 700; }
+  .profile-role { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .settings-group { margin-bottom: 20px; }
+  .settings-group-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 8px; padding-left: 4px; }
+  .settings-row {
+    background: var(--card); border-radius: 14px; padding: 14px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 2px; border: 1px solid rgba(255,255,255,0.04); cursor: pointer;
+  }
+  .settings-row-left { display: flex; align-items: center; gap: 12px; }
+  .settings-row-icon { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .settings-row-label { font-size: 14px; color: var(--text); }
+  .settings-row-arrow { font-size: 16px; color: var(--muted); }
+
+  /* NAV */
+  .bottom-nav {
+    height: 90px; background: rgba(20,20,20,0.98); border-top: 1px solid rgba(255,255,255,0.07);
+    display: flex; align-items: flex-start; padding-top: 12px; flex-shrink: 0;
+  }
+  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+  .nav-icon { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 20px; transition: background 0.2s; }
+  .nav-item.active .nav-icon { background: var(--yellow); }
+  .nav-label { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .nav-item.active .nav-label { color: var(--yellow); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,0.8); backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100; padding: 24px;
+  }
+  .modal { background: var(--card); border-radius: 28px; width: 100%; border: 1px solid rgba(255,255,255,0.1); overflow: hidden; }
+  .modal-bar { height: 6px; background: linear-gradient(90deg, var(--yellow), var(--pink), var(--cyan)); }
+  .modal-body { padding: 28px 24px 24px; }
+  .modal-emoji { font-size: 40px; display: block; margin-bottom: 14px; }
+  .modal-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--text); margin-bottom: 8px; line-height: 1.2; }
+  .modal-title span { color: var(--yellow); }
+  .modal-desc { font-size: 14px; color: rgba(255,255,255,0.6); line-height: 1.6; margin-bottom: 24px; }
+  .modal-btn {
+    width: 100%; padding: 16px; background: var(--yellow); color: #000;
+    font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 800;
+    border: none; border-radius: 16px; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <span style="color:var(--text);font-size:13px">●●● 🔋</span>
+  </div>
+
+  <div class="content">
+    <!-- HOME -->
+    <div class="screen active" id="screen-home">
+      <div class="greeting">Good morning 👋</div>
+      <div class="home-title">Keep <span>hustling</span>,<br>keep learning.</div>
+      <div class="progress-card">
+        <div class="progress-label">Current Course</div>
+        <div class="progress-title">Vibe Coding 101 via Hustle</div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
+        <div class="progress-meta"><span>4 of 10 lessons</span><span>40%</span></div>
+      </div>
+      <div class="section-title">All Courses</div>
+      <div class="course-card">
+        <div class="course-icon" style="background:rgba(255,226,52,0.12)">⚡</div>
+        <div style="flex:1"><div class="course-name">Vibe Coding 101</div><div class="course-meta">10 lessons · 2h 30m</div></div>
+        <span class="course-badge badge-wip">In Progress</span>
+      </div>
+      <div class="course-card">
+        <div class="course-icon" style="background:rgba(255,61,107,0.12)">🎨</div>
+        <div style="flex:1"><div class="course-name">UI Design Basics</div><div class="course-meta">8 lessons · 1h 45m</div></div>
+        <span class="course-badge badge-new">New</span>
+      </div>
+      <div class="course-card">
+        <div class="course-icon" style="background:rgba(155,109,255,0.12)">🚀</div>
+        <div style="flex:1"><div class="course-name">Ship Fast with AI</div><div class="course-meta">12 lessons · 3h 10m</div></div>
+        <span class="course-badge badge-new">New</span>
+      </div>
+      <div class="course-card">
+        <div class="course-icon" style="background:rgba(0,240,200,0.12)">🧠</div>
+        <div style="flex:1"><div class="course-name">Prompt Engineering</div><div class="course-meta">6 lessons · 1h 20m</div></div>
+        <span class="course-badge badge-done">Done ✓</span>
+      </div>
+    </div>
+
+    <!-- FEED -->
+    <div class="screen" id="screen-feed">
+      <div class="feed-header">Community <span>Feed</span></div>
+      <div class="post-card">
+        <div class="post-top"><div class="avatar" style="background:rgba(255,226,52,0.15)">🧑‍💻</div><div><div class="post-author">Alex Hustle</div><div class="post-time">2 hours ago</div></div></div>
+        <div class="post-body">Just finished Lesson 4 of Vibe Coding 101 🤯 Shipped my first mini-app in under an hour using AI. This is the future.</div>
+        <div class="post-actions"><span class="post-action">❤️ 24</span><span class="post-action">💬 6 replies</span><span class="post-action">↗️ Share</span></div>
+      </div>
+      <div class="post-card">
+        <div class="post-top"><div class="avatar" style="background:rgba(255,61,107,0.15)">👩‍🎨</div><div><div class="post-author">Maria Dev</div><div class="post-time">5 hours ago</div></div></div>
+        <div class="post-img" style="background:linear-gradient(135deg,rgba(155,109,255,0.2),rgba(255,61,107,0.2))">🖥️</div>
+        <div class="post-body">Check out this landing page I built in the UI Design course. Zero design experience before this week!</div>
+        <div class="post-actions"><span class="post-action">❤️ 51</span><span class="post-action">💬 13 replies</span><span class="post-action">↗️ Share</span></div>
+      </div>
+      <div class="post-card">
+        <div class="post-top"><div class="avatar" style="background:rgba(0,240,200,0.15)">🤖</div><div><div class="post-author">Hustle Team</div><div class="post-time">1 day ago</div></div></div>
+        <div class="post-body">📣 New course just dropped: <strong style="color:var(--cyan)">Ship Fast with AI</strong>. Idea → live product in 48 hours. Enroll now!</div>
+        <div class="post-actions"><span class="post-action">❤️ 118</span><span class="post-action">💬 34 replies</span><span class="post-action">↗️ Share</span></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="screen" id="screen-settings">
+      <div class="settings-header">Your <span>Profile</span></div>
+      <div class="settings-sub">Manage your account & preferences</div>
+      <div class="profile-block">
+        <div class="profile-avatar">🙂</div>
+        <div><div class="profile-name">You, Learner</div><div class="profile-role">Vibe Coding Student · Free Plan</div></div>
+      </div>
+      <div class="settings-group">
+        <div class="settings-group-title">Account</div>
+        <div class="settings-row"><div class="settings-row-left"><div class="settings-row-icon" style="background:rgba(255,226,52,0.12)">✏️</div><span class="settings-row-label">Edit Profile</span></div><span class="settings-row-arrow">›</span></div>
+        <div class="settings-row"><div class="settings-row-left"><div class="settings-row-icon" style="background:rgba(155,109,255,0.12)">🔔</div><span class="settings-row-label">Notifications</span></div><span class="settings-row-arrow">›</span></div>
+        <div class="settings-row"><div class="settings-row-left"><div class="settings-row-icon" style="background:rgba(255,61,107,0.12)">⭐</div><span class="settings-row-label">Upgrade to Pro</span></div><span class="settings-row-arrow">›</span></div>
+      </div>
+      <div class="settings-group">
+        <div class="settings-group-title">App</div>
+        <div class="settings-row"><div class="settings-row-left"><div class="settings-row-icon" style="background:rgba(0,240,200,0.12)">🎨</div><span class="settings-row-label">Appearance</span></div><span class="settings-row-arrow">›</span></div>
+        <div class="settings-row"><div class="settings-row-left"><div class="settings-row-icon" style="background:rgba(255,226,52,0.12)">❓</div><span class="settings-row-label">Help & Support</span></div><span class="settings-row-arrow">›</span></div>
+        <div class="settings-row"><div class="settings-row-left"><div class="settings-row-icon" style="background:rgba(255,61,107,0.12)">🚪</div><span class="settings-row-label">Log Out</span></div><span class="settings-row-arrow">›</span></div>
+      </div>
+    </div>
+
+    <!-- WELCOME MODAL -->
+    <div class="modal-overlay" id="modal">
+      <div class="modal">
+        <div class="modal-bar"></div>
+        <div class="modal-body">
+          <span class="modal-emoji">⚡</span>
+          <div class="modal-title">Welcome to<br><span>Vibe Coding 101</span><br>via Hustle</div>
+          <div class="modal-desc">You're about to learn how to build and ship real products fast — no gatekeeping, no fluff. Just pure hustle and code.</div>
+          <button class="modal-btn" onclick="closeModal()">Let's Go →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="switchTab('home')">
+      <div class="nav-icon">🏠</div><div class="nav-label">Home</div>
+    </div>
+    <div class="nav-item" id="nav-feed" onclick="switchTab('feed')">
+      <div class="nav-icon">📣</div><div class="nav-label">Feed</div>
+    </div>
+    <div class="nav-item" id="nav-settings" onclick="switchTab('settings')">
+      <div class="nav-icon">⚙️</div><div class="nav-label">Settings</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function switchTab(tab) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('screen-' + tab).classList.add('active');
+    document.getElementById('nav-' + tab).classList.add('active');
+  }
+  function closeModal() {
+    const m = document.getElementById('modal');
+    m.style.opacity = '0'; m.style.transition = 'opacity 0.25s';
+    setTimeout(() => m.remove(), 250);
+  }
+</script>
+</body>
+</html>
